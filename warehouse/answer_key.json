@@ -1,0 +1,187 @@
+[
+  {
+    "id": "INV-01",
+    "requirement_text": "Staff can add a product with SKU, name, unit price and reorder level; each SKU can exist only once.",
+    "status": "implemented",
+    "evidence": [
+      "warehouse/api/products.py :: add_product (POST /products)",
+      "warehouse/services/product_service.py :: ProductService.add_product (duplicate SKU raises ConflictError)",
+      "warehouse/schemas.py :: ProductIn",
+      "warehouse/models.py :: Product",
+      "tests/test_products.py :: test_add_product, test_duplicate_sku_is_refused"
+    ],
+    "gap_description": null,
+    "trap": false,
+    "trap_explanation": null
+  },
+  {
+    "id": "INV-02",
+    "requirement_text": "Staff can record received stock for a SKU; the quantity must be above zero and is added to the quantity on hand.",
+    "status": "implemented",
+    "evidence": [
+      "warehouse/api/products.py :: receive_stock (POST /products/{sku}/receive)",
+      "warehouse/services/stock_service.py :: StockService.receive",
+      "warehouse/schemas.py :: ReceiveIn (quantity gt 0)",
+      "tests/test_stock.py :: test_receive_adds_to_stock, test_receive_needs_positive_quantity"
+    ],
+    "gap_description": null,
+    "trap": false,
+    "trap_explanation": null
+  },
+  {
+    "id": "INV-03",
+    "requirement_text": "Staff can adjust stock (damage, count correction); every adjustment needs a reason code, and an adjustment must never take the quantity on hand below zero.",
+    "status": "partial",
+    "evidence": [
+      "warehouse/api/products.py :: adjust_stock (POST /products/{sku}/adjust)",
+      "warehouse/services/stock_service.py :: StockService.adjust (reason code required)",
+      "warehouse/schemas.py :: AdjustIn (reason_code min_length 1)",
+      "tests/test_stock.py :: test_adjustment_needs_a_reason"
+    ],
+    "gap_description": "Adjustments work and a reason code is required, but there is no check that the result stays at or above zero. StockService.adjust simply adds the change, so an adjustment of -1000 on a product with 5 units leaves -995.",
+    "trap": false,
+    "trap_explanation": null
+  },
+  {
+    "id": "INV-04",
+    "requirement_text": "Staff can see every product whose quantity on hand is at or below its reorder level.",
+    "status": "implemented",
+    "evidence": [
+      "warehouse/api/products.py :: running_low (GET /products/running-low)",
+      "warehouse/services/product_service.py :: ProductService.running_low (quantity_on_hand <= min_stock)",
+      "warehouse/models.py :: Product.min_stock",
+      "tests/test_products.py :: test_running_low_lists_products_at_or_under_their_threshold"
+    ],
+    "gap_description": null,
+    "trap": true,
+    "trap_explanation": "Fully implemented under different names: the PRD says 'reorder level' but the code calls it min_stock, and the feature is called running_low. The words reorder and level do not appear in the code, so keyword search on the PRD wording will not find it."
+  },
+  {
+    "id": "INV-05",
+    "requirement_text": "A product that is on an open order cannot be deleted.",
+    "status": "partial",
+    "evidence": [
+      "warehouse/api/products.py :: delete_product (DELETE /products/{sku})",
+      "warehouse/services/product_service.py :: ProductService.delete_product"
+    ],
+    "gap_description": "Products can be deleted, but ProductService.delete_product never looks at orders. A product on a placed order is deleted without any check.",
+    "trap": false,
+    "trap_explanation": null
+  },
+  {
+    "id": "ORD-01",
+    "requirement_text": "An order has one or more lines (SKU and quantity); the whole order is refused if any line asks for more than is in stock.",
+    "status": "implemented",
+    "evidence": [
+      "warehouse/api/orders.py :: place_order (POST /orders)",
+      "warehouse/services/order_service.py :: OrderService.place_order (checks every line before changing any stock)",
+      "warehouse/schemas.py :: OrderIn, LineIn",
+      "tests/test_orders.py :: test_order_is_refused_when_stock_is_short"
+    ],
+    "gap_description": null,
+    "trap": false,
+    "trap_explanation": null
+  },
+  {
+    "id": "ORD-02",
+    "requirement_text": "Placing an order reduces the quantity on hand of each product by the ordered amount.",
+    "status": "implemented",
+    "evidence": [
+      "warehouse/services/order_service.py :: OrderService.place_order (decrements quantity_on_hand)",
+      "tests/test_orders.py :: test_order_reduces_stock"
+    ],
+    "gap_description": null,
+    "trap": false,
+    "trap_explanation": null
+  },
+  {
+    "id": "ORD-03",
+    "requirement_text": "An order can be cancelled until it has shipped; cancelling returns the stock.",
+    "status": "partial",
+    "evidence": [
+      "warehouse/api/orders.py :: cancel_order (POST /orders/{order_id}/cancel)",
+      "warehouse/services/order_service.py :: OrderService.cancel_order (returns stock, sets status cancelled)",
+      "tests/test_orders.py :: test_cancel_returns_stock"
+    ],
+    "gap_description": "Cancelling and returning stock work, but there is no 'shipped' state, so the 'until it has shipped' rule does not exist. cancel_order only refuses an order that is already cancelled.",
+    "trap": false,
+    "trap_explanation": null
+  },
+  {
+    "id": "ORD-04",
+    "requirement_text": "Staff can mark an order as shipped and record the ship date and a tracking number.",
+    "status": "missing",
+    "evidence": [],
+    "gap_description": "No ship endpoint or service method exists. Order has no shipped status, ship date or tracking number field.",
+    "trap": false,
+    "trap_explanation": null
+  },
+  {
+    "id": "ORD-05",
+    "requirement_text": "Orders worth more than $5,000 need a manager's approval before they can be shipped.",
+    "status": "missing",
+    "evidence": [],
+    "gap_description": "No approval concept, no manager role and no value threshold exist anywhere in the code.",
+    "trap": false,
+    "trap_explanation": null
+  },
+  {
+    "id": "ORD-06",
+    "requirement_text": "The customer receives an email confirmation when an order is placed.",
+    "status": "missing",
+    "evidence": [],
+    "gap_description": "No email or notification code exists, there is no customer contact on the order, and OrderService.place_order does not send anything.",
+    "trap": false,
+    "trap_explanation": null
+  },
+  {
+    "id": "RPT-01",
+    "requirement_text": "Operations can see a daily sales summary: the number of orders placed and their total value for each day.",
+    "status": "missing",
+    "evidence": [],
+    "gap_description": "No code groups orders by day or counts orders. OrderService only places, gets and cancels single orders.",
+    "trap": true,
+    "trap_explanation": "Decoy: reports.inventory_valuation and GET /reports/valuation return a 'total_value', but it is the value of stock currently on the shelf per product, not sales. It contains no orders and no dates."
+  },
+  {
+    "id": "RPT-02",
+    "requirement_text": "Staff can see the history of stock movements for a SKU (receipts, adjustments and order deductions) with dates.",
+    "status": "partial",
+    "evidence": [
+      "warehouse/models.py :: StockMovement",
+      "warehouse/services/stock_service.py :: StockService.movements_for, StockService._record",
+      "warehouse/api/products.py :: stock_movements (GET /products/{sku}/movements)",
+      "tests/test_stock.py :: test_movements_are_listed"
+    ],
+    "gap_description": "Receipts and adjustments are recorded with a timestamp and listed, but OrderService.place_order and cancel_order never write a movement, so order deductions are missing from the history.",
+    "trap": false,
+    "trap_explanation": null
+  },
+  {
+    "id": "NFR-01",
+    "requirement_text": "All money values use exact decimal arithmetic.",
+    "status": "implemented",
+    "evidence": [
+      "warehouse/models.py :: Product.unit_price, OrderLine.unit_price, Order.total (Decimal)",
+      "warehouse/schemas.py :: ProductIn.unit_price (Decimal)",
+      "warehouse/services/order_service.py :: OrderService.place_order (total built from Decimal)"
+    ],
+    "gap_description": null,
+    "trap": false,
+    "trap_explanation": null
+  },
+  {
+    "id": "NFR-02",
+    "requirement_text": "Every endpoint requires an API key sent in the X-API-Key header.",
+    "status": "partial",
+    "evidence": [
+      "warehouse/api/security.py :: require_api_key",
+      "warehouse/api/products.py :: add_product, delete_product, receive_stock, adjust_stock (dependencies=[Depends(require_api_key)])",
+      "warehouse/api/orders.py :: place_order, cancel_order (dependencies=[Depends(require_api_key)])",
+      "tests/test_products.py :: test_write_without_key_is_refused"
+    ],
+    "gap_description": "Only write endpoints (POST and DELETE) require the key. All GET endpoints (list_products, running_low, get_product, stock_movements, get_order, valuation) are open to anyone.",
+    "trap": false,
+    "trap_explanation": null
+  }
+]
