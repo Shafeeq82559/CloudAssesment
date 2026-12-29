@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Plan review layout</title>
+<style>
+:root{--bg:#f5f5f5;--card:#fff;--line:#e0e0e0;--soft:#f0f0f0;--text:#242424;--muted:#616161;--blue:#0f6cbd;--blue-bg:#ebf3fc;--red:#b10e1c;--red-bg:#fdf3f4;--amber:#8a3707;--amber-bg:#fff9f5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/20px "Segoe UI",system-ui,sans-serif}
+.top{height:48px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}.top .wrap{height:100%;display:flex;align-items:center;gap:24px}
+.top b{font-size:16px}.top a{color:var(--muted);text-decoration:none}.top a.on{color:var(--text);font-weight:600}
+.head{padding:20px 0 16px}.crumb{color:var(--muted);font-size:12px;line-height:16px}h1{font-size:24px;line-height:32px;margin:4px 0 0;font-weight:600}
+.head p{margin:4px 0 0;color:var(--muted)}
+.steps{display:flex;gap:8px;list-style:none;padding:0;margin:16px 0 0}.steps li{flex:1;border-top:3px solid var(--line);padding-top:6px;font-size:12px;color:var(--muted)}
+.steps .done{border-color:var(--blue)}.steps .now{border-color:var(--blue);color:var(--text);font-weight:600}
+.tabs{display:flex;gap:24px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto}
+.tabs button{all:unset;cursor:pointer;padding:10px 0;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--text);font-weight:600;border-color:var(--blue)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 296px;gap:24px;align-items:start;padding-bottom:40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;margin-bottom:16px;scroll-margin-top:64px;overflow:hidden}
+.card header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 16px;border-bottom:1px solid var(--line)}
+h2{font-size:16px;line-height:22px;margin:0;font-weight:600}h2 span{color:var(--muted);font-weight:400}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 128px 176px;gap:16px;align-items:center;min-height:52px;padding:8px 16px;border-top:1px solid var(--soft)}
+header+.row{border-top:0}.row small{display:block;color:var(--muted);font-size:12px;line-height:16px}.act{display:flex;gap:8px;justify-content:flex-end}
+.btn{font:inherit;font-weight:600;border:1px solid #d1d1d1;background:#fff;border-radius:4px;padding:5px 12px;cursor:pointer;white-space:nowrap}
+.btn.main{background:var(--blue);border-color:var(--blue);color:#fff}.btn:disabled{background:#f0f0f0;border-color:#e0e0e0;color:#707070;cursor:not-allowed}
+.btn:focus-visible,a:focus-visible,summary:focus-visible,.tabs button:focus-visible{outline:2px solid #000;outline-offset:2px}
+.tag{justify-self:start;font-size:12px;line-height:16px;padding:2px 8px;border-radius:4px;background:var(--amber-bg);color:var(--amber);border:1px solid #fdcfb4}.tag.bad{background:var(--red-bg);color:var(--red);border-color:#eeacb2}
+.fail{padding:12px 16px;border-top:1px solid var(--soft)}header+.fail{border-top:0}details{margin-top:4px;color:var(--muted);font-size:12px}summary{cursor:pointer;color:var(--blue)}
+.rail{position:sticky;top:64px}.rail .card{padding:16px}.rail h2{margin-bottom:8px}.rail a{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--soft);color:var(--text);text-decoration:none}.rail a:hover{color:var(--blue)}
+.rail a b{color:var(--amber)}.rail a.bad b{color:var(--red)}.rail .btn{width:100%;margin-top:12px;padding:7px}.rail p{color:var(--muted);font-size:12px;line-height:16px;margin:8px 0 0}
+@media(max-width:1000px){.grid{grid-template-columns:1fr}.rail{position:static;order:-1}.rail .card{margin:0}}
+@media(max-width:640px){.wrap{padding:0 16px}.row{grid-template-columns:1fr}.act{justify-content:flex-start}}
+</style></head><body>
+<div class="top"><div class="wrap"><b>appgen</b><a class="on" href="#">Projects</a><a href="#">New project</a></div></div>
+<div class="wrap">
+<div class="head"><div class="crumb">Projects / staydesk</div><h1>Plan review</h1><p>12 things need you before this plan can be approved.</p>
+<ol class="steps"><li class="done">Files</li><li class="done">Read</li><li class="done">Map</li><li class="now" aria-current="step">Plan</li><li>Build</li><li>Test</li></ol></div>
+<div class="tabs" role="tablist"><button role="tab" aria-selected="true">Needs you (12)</button><button role="tab" aria-selected="false">What will be built</button><button role="tab" aria-selected="false">Optional (8)</button><button role="tab" aria-selected="false">Conflicts</button><button role="tab" aria-selected="false">Technical</button></div>
+<div class="grid"><main>
+<section class="card" id="roles"><header><h2>Roles <span>4</span></h2><button class="btn main">Confirm people roles</button></header>
+<div class="row"><div>Housekeeper</div><span class="tag">Not confirmed</span><div class="act"><button class="btn">Rename</button></div></div>
+<div class="row"><div>Manager</div><span class="tag">Not confirmed</span><div class="act"><button class="btn">Rename</button></div></div>
+<div class="row"><div>Receptionist</div><span class="tag">Not confirmed</span><div class="act"><button class="btn">Rename</button></div></div>
+<div class="row"><div>System<small>Automatic actions, not a person</small></div><span class="tag">Not confirmed</span><div class="act"><button class="btn">Approve</button></div></div></section>
+<section class="card" id="questions"><header><h2>Questions <span>4</span></h2></header>
+<div class="row"><div>What is the initial status of a newly added room?<small>The BRD does not say</small></div><span class="tag">Needs answer</span><div class="act"><button class="btn">Answer</button></div></div>
+<div class="row"><div>What is the initial state of a Room?<small>Suggested: Clean</small></div><span class="tag">Needs answer</span><div class="act"><button class="btn">Accept</button><button class="btn">Change</button></div></div>
+<div class="row"><div>What is the capacity of a newly added room?<small>No suggestion yet</small></div><span class="tag">Needs answer</span><div class="act"><button class="btn">Answer</button></div></div>
+<div class="row"><div>Does the system allow check-in if the room status is not Clean?<small>Suggested: No. BRD: “The room must be Clean.”</small></div><span class="tag">Pick a field</span><div class="act"><button class="btn">Choose field</button></div></div></section>
+<section class="card" id="rules"><header><h2>Rules to confirm <span>4</span></h2></header>
+<div class="row"><div>“Cancelled reservations are left out.”<small>Apply this to the reservation’s status? BR-SD-01</small></div><span class="tag">Yes or No</span><div class="act"><button class="btn">Yes</button><button class="btn">No</button></div></div>
+<div class="row"><div>“The room must be Clean.”<small>Apply this to the room’s status? BR-SD-06</small></div><span class="tag">Yes or No</span><div class="act"><button class="btn">Yes</button><button class="btn">No</button></div></div>
+<div class="row"><div>“A room with an upcoming Booked reservation cannot be set Out of service.”<small>Apply this to the room’s status? BR-SD-10</small></div><span class="tag">Yes or No</span><div class="act"><button class="btn">Yes</button><button class="btn">No</button></div></div>
+<div class="row"><div>“A rate must be above zero.”<small>Apply this to the room type’s nightly rate? BR-SD-12</small></div><span class="tag">Yes or No</span><div class="act"><button class="btn">Yes</button><button class="btn">No</button></div></div></section>
+<section class="card" id="checks"><header><h2>Failed checks <span>3</span></h2></header>
+<div class="fail"><b>Some roles are not confirmed</b><div>Confirm the roles above, then run planning again.</div><details><summary>Show 23 affected places</summary>The full list goes here.</details></div>
+<div class="fail"><b>33 rules do not know who they apply to</b><div>Confirming the roles should fix this too.</div><details><summary>Show 33 rules</summary>The full list goes here.</details></div>
+<div class="fail"><b>2 rules are not enforced on the server</b><div>Run planning again. If this stays, it needs a fix in appgen.</div><details><summary>Show 2 rules</summary>The full list goes here.</details></div></section>
+</main>
+<aside class="rail" aria-label="Approval"><div class="card"><h2>Before you approve</h2><a href="#roles">Roles <b>4</b></a><a href="#questions">Questions <b>4</b></a><a href="#rules">Rules <b>4</b></a><a class="bad" href="#checks">Failed checks <b>3</b></a><button class="btn" disabled>Approve plan</button><p>Approve turns on when all four reach zero and planning has run again.</p></div></aside>
+</div></div></body></html>
